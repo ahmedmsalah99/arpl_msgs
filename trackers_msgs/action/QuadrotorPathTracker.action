@@ -4,7 +4,7 @@ float64[] y
 float64[] z
 float64[] yaw
 bool relative
-time t_start
+builtin_interfaces/Time t_start
 ---
 #result definition
 # send back goal
