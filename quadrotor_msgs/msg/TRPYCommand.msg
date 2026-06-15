@@ -1,9 +1,9 @@
-Header header
+std_msgs/Header header
 float64 thrust
 float64 roll
 float64 pitch
 float64 yaw
 geometry_msgs/Vector3 angular_velocity
-float64[3] kR
-float64[3] kOm
+float64[3] k_r
+float64[3] k_om
 quadrotor_msgs/AuxCommand aux

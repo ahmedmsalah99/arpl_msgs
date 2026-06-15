@@ -1,39 +1,42 @@
-cmake_minimum_required(VERSION 2.8.12)
+cmake_minimum_required(VERSION 3.8)
 project(quadrotor_msgs)
 
-add_compile_options(-std=c++11)
-
-# set default build type
-if(NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE RelWithDebInfo)
+if(NOT CMAKE_C_STANDARD)
+  set(CMAKE_C_STANDARD 99)
+endif()
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 14)
 endif()
 
-find_package(catkin REQUIRED COMPONENTS message_generation geometry_msgs std_msgs rosconsole)
-find_package(Eigen3 REQUIRED)
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
 
-include_directories(${catkin_INCLUDE_DIRS} ${EIGEN3_INCLUDE_DIR})
+find_package(ament_cmake REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
 
-add_message_files(DIRECTORY msg
-  FILES
-  AuxCommand.msg
-  Corrections.msg
-  OutputData.msg
-  PositionCommand.msg
-  PWMCommand.msg
-  MotorSpeed.msg
-  Serial.msg
-  SO3Command.msg
-  StatusData.msg
-  TRPYCommand.msg
-  FlatOutputs.msg
-  )
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "msg/AuxCommand.msg"
+  "msg/Corrections.msg"
+  "msg/OutputData.msg"
+  "msg/PositionCommand.msg"
+  "msg/PWMCommand.msg"
+  "msg/MotorSpeed.msg"
+  "msg/Serial.msg"
+  "msg/SO3Command.msg"
+  "msg/StatusData.msg"
+  "msg/TRPYCommand.msg"
+  "msg/FlatOutputs.msg"
+  DEPENDENCIES geometry_msgs std_msgs
+)
 
-generate_messages(
-  DEPENDENCIES geometry_msgs std_msgs)
+if(BUILD_TESTING)
+  find_package(ament_lint_auto REQUIRED)
+  ament_lint_auto_find_test_dependencies()
+endif()
 
-catkin_package(
-  INCLUDE_DIRS
-  LIBRARIES
-  CATKIN_DEPENDS message_runtime geometry_msgs std_msgs
-  DEPENDS EIGEN3)
+ament_export_dependencies(rosidl_default_runtime)
 
+ament_package()

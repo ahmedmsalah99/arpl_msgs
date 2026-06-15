@@ -1,42 +1,42 @@
-cmake_minimum_required(VERSION 2.8.3)
+cmake_minimum_required(VERSION 3.8)
 project(trackers_msgs)
 
-# set default build type
-if(NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE RelWithDebInfo)
+if(NOT CMAKE_C_STANDARD)
+  set(CMAKE_C_STANDARD 99)
+endif()
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 14)
 endif()
 
-find_package(catkin REQUIRED COMPONENTS message_generation actionlib_msgs std_msgs geometry_msgs)
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
 
-include_directories(${catkin_INCLUDE_DIRS})
+find_package(ament_cmake REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(builtin_interfaces REQUIRED)
+find_package(action_msgs REQUIRED)
 
-add_service_files(DIRECTORY srv
-  FILES
-  Transition.srv
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "msg/TrackerStatus.msg"
+  "srv/Transition.srv"
+  "action/LineTracker.action"
+  "action/VelocityTracker.action"
+  "action/QuadrotorPathTracker.action"
+  "action/CircleTracker.action"
+  "action/TrajectoryTracker.action"
+  "action/LissajousTracker.action"
+  "action/LissajousAdder.action"
+  DEPENDENCIES geometry_msgs std_msgs builtin_interfaces action_msgs
 )
 
-add_action_files(DIRECTORY action
-  FILES
-  LineTracker.action
-  VelocityTracker.action
-  QuadrotorPathTracker.action
-  CircleTracker.action
-  TrajectoryTracker.action
-  LissajousTracker.action
-  LissajousAdder.action)
+if(BUILD_TESTING)
+  find_package(ament_lint_auto REQUIRED)
+  ament_lint_auto_find_test_dependencies()
+endif()
 
+ament_export_dependencies(rosidl_default_runtime)
 
-add_message_files(DIRECTORY msg
-  FILES
-  TrackerStatus.msg
-)
-
-generate_messages(DEPENDENCIES actionlib_msgs std_msgs geometry_msgs)
-
-catkin_package(
-  INCLUDE_DIRS 
-  LIBRARIES 
-  CATKIN_DEPENDS message_runtime geometry_msgs actionlib_msgs std_msgs 
-  DEPENDS
-)
-
+ament_package()
